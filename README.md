@@ -16,11 +16,14 @@ This setup keeps the bucket private, so every request goes through CloudFront.
 - HTTPS only, with an ACM certificate on a custom domain
 - Clean URLs and permanent redirects at the edge
 - Custom 404 page
+- Infrastructure as code with Terraform, adopted from live resources by import with no rebuild
+- Security response headers (HSTS, nosniff, frame and referrer policy)
+- Monthly AWS budget with email alerts
 - One-command deployment with cache invalidation
 
 ## Stack
 
-S3, CloudFront, CloudFront Functions, AWS WAF, Route 53, ACM, IAM, GitHub Actions, AWS CLI, Bash, Node.js test runner.
+Terraform, S3, CloudFront, CloudFront Functions, AWS WAF, Route 53, ACM, IAM, GitHub Actions, AWS CLI, Bash, Node.js test runner.
 
 ## CI/CD
 
@@ -33,17 +36,26 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the diagram, decisions and 
 
 ## Setup
 
-You need the AWS CLI, Node.js 20 or later, and an existing bucket and distribution. This
-repository does not create them yet.
+You need Terraform 1.7 or later, the AWS CLI, Node.js 20 or later, a registered domain and an
+issued ACM certificate for it in `us-east-1`.
 
-1. Attach `cloudfront/url-rewrite.js` to the distribution as a viewer-request function.
-2. Create an Origin Access Control and apply `policies/bucket-policy.example.json` with your values.
-3. Copy `.env.example` to `.env` and fill it in.
+```bash
+cd terraform
+cp terraform.tfvars.example terraform.tfvars   # fill in your values
+terraform init
+terraform plan
+terraform apply
+```
+
+Terraform creates the bucket, distribution, edge function, DNS records, deploy role and budget.
+The WAF web ACL comes from the CloudFront pricing plan and is referenced by ARN. State is kept
+locally and is not committed. To adopt resources that already exist, add `import` blocks first.
 
 ## Usage
 
 ```bash
 node --test                               # test the edge function
+cp .env.example .env                      # fill in your values
 set -a; source .env; set +a
 ./scripts/deploy.sh --dryrun              # preview
 ./scripts/deploy.sh                       # publish and invalidate
@@ -51,8 +63,8 @@ set -a; source .env; set +a
 
 ## Next steps
 
+- Remote Terraform state with locking
+- A stricter Content Security Policy (needs a paid CloudFront plan for custom header policies)
 - Publish the deployment workflow as a reusable template
-- Terraform for the existing resources
-- Security response headers
 
 The site's visual design is a third-party template, so the page source is not included here.

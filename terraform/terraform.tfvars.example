@@ -1,0 +1,4 @@
+domain         = "example.com"
+web_acl_arn    = "arn:aws:wafv2:us-east-1:YOUR_ACCOUNT_ID:global/webacl/NAME/ID"
+deploy_subject = "repo:OWNER/REPO:ref:refs/heads/main"
+budget_email   = "you@example.com"

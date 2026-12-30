@@ -16,6 +16,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive terraform
+      - run: terraform -chdir=terraform init -backend=false
+      - run: terraform -chdir=terraform validate
       - run: node --test
       - run: shellcheck scripts/deploy.sh
       - run: python3 -m json.tool policies/bucket-policy.example.json > /dev/null

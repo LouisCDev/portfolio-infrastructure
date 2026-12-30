@@ -24,6 +24,17 @@ flowchart LR
 
 There is no application server or database.
 
+## Infrastructure as code
+
+`terraform/` describes the running platform. It was first written for resources created by hand
+and adopted with `import` blocks: the first apply imported 13 resources and destroyed none.
+`prevent_destroy` protects the bucket, distribution and DNS zone.
+
+## Response headers
+
+CloudFront adds the AWS managed security headers policy. The Free pricing plan does not allow
+custom response headers policies, which is why a custom Content Security Policy is not used.
+
 ## Error handling
 
 The bucket does not allow listing, so S3 answers 403 for a missing object. CloudFront maps 403
