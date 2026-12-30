@@ -20,7 +20,14 @@ This setup keeps the bucket private, so every request goes through CloudFront.
 
 ## Stack
 
-S3, CloudFront, CloudFront Functions, AWS WAF, Route 53, ACM, AWS CLI, Bash, Node.js test runner.
+S3, CloudFront, CloudFront Functions, AWS WAF, Route 53, ACM, IAM, GitHub Actions, AWS CLI, Bash, Node.js test runner.
+
+## CI/CD
+
+This repository runs the tests and lints the deploy script on every push. The site itself deploys
+from a private repository: GitHub Actions signs in to AWS with OIDC (no stored keys), using a role
+limited to the `main` branch, uploading to one bucket and invalidating one distribution. Only
+files whose content changed are uploaded.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the diagram, decisions and rollback.
 
@@ -44,7 +51,7 @@ set -a; source .env; set +a
 
 ## Next steps
 
-- GitHub Actions deployment using OIDC, with no stored AWS keys
+- Publish the deployment workflow as a reusable template
 - Terraform for the existing resources
 - Security response headers
 
