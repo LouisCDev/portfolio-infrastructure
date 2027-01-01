@@ -61,6 +61,21 @@ set -a; source .env; set +a
 ./scripts/deploy.sh                       # publish and invalidate
 ```
 
+## Featured project rotation
+
+On the first of each month EventBridge Scheduler starts a Lambda function ([featured/](featured/index.mjs))
+that reads the project list from the site, picks the next one and writes
+`featured-data/featured.json` to the bucket. The homepage reads that file and shows the project at
+the top. To choose one yourself:
+
+```bash
+aws lambda invoke --function-name featured-project --cli-binary-format raw-in-base64-out \
+  --payload '{"slug":"pulse"}' out.json
+```
+
+The function can read and write that one object and nothing else. It costs nothing at one run a
+month, and an alarm emails if a run fails.
+
 ## Next steps
 
 - Remote Terraform state with locking
