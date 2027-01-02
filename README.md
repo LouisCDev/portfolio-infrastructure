@@ -17,7 +17,8 @@ This setup keeps the bucket private, so every request goes through CloudFront.
 - Clean URLs and permanent redirects at the edge
 - Custom 404 page
 - Infrastructure as code with Terraform, adopted from live resources by import with no rebuild
-- Security response headers (HSTS, nosniff, frame and referrer policy)
+- Security response headers: a managed policy for nosniff, frame and referrer policy, plus a viewer-response
+  CloudFront Function that adds a Content Security Policy, Permissions-Policy, HSTS with subdomains and COOP
 - Monthly AWS budget with email alerts
 - One-command deployment with cache invalidation
 
@@ -79,7 +80,7 @@ month, and an alarm emails if a run fails.
 ## Next steps
 
 - Remote Terraform state with locking
-- A stricter Content Security Policy (needs a paid CloudFront plan for custom header policies)
+- Move the two demo pages off inline scripts so every page runs under `script-src 'self'`
 - Publish the deployment workflow as a reusable template
 
 The site's visual design is a third-party template, so the page source is not included here.

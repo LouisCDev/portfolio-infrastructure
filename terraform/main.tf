@@ -75,6 +75,14 @@ resource "aws_cloudfront_function" "rewrite" {
   code    = file("${path.module}/../cloudfront/url-rewrite.js")
 }
 
+# Adds CSP, Permissions-Policy and HSTS with subdomains (the Free plan has no custom headers policy)
+resource "aws_cloudfront_function" "security_headers" {
+  name    = "${var.function_name}-security-headers"
+  runtime = "cloudfront-js-2.0"
+  publish = true
+  code    = file("${path.module}/../cloudfront/security-headers.js")
+}
+
 resource "aws_cloudfront_distribution" "site" {
   enabled             = true
   aliases             = [var.domain]
@@ -104,6 +112,11 @@ resource "aws_cloudfront_distribution" "site" {
     function_association {
       event_type   = "viewer-request"
       function_arn = aws_cloudfront_function.rewrite.arn
+    }
+
+    function_association {
+      event_type   = "viewer-response"
+      function_arn = aws_cloudfront_function.security_headers.arn
     }
   }
 
